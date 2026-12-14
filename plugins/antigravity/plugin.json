@@ -1,0 +1,12 @@
+{
+  "name": "codedrill",
+  "displayName": "CodeDrill",
+  "version": "0.1.0",
+  "description": "Turn AI coding agent wait time into tactile codebase comprehension micro-drills and a private Comprehension Debt Map.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Show my current CodeDrill comprehension debt map and unreviewed high-risk files",
+    "Open the next pending CodeDrill micro-drill for this workspace",
+    "Run /drill-status to check my active streak and recent drill mastery"
+  ]
+}

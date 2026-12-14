@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "codedrill_mcp": {
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/dist/mcp-server.mjs"],
+      "env": {
+        "CODEDRILL_DAEMON_URL": "http://127.0.0.1:48210"
+      }
+    }
+  }
+}

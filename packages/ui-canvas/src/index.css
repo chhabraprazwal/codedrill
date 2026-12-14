@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+:root {
+  --cd-bg-primary: var(--color-background-primary, #0b0f17);
+  --cd-bg-secondary: var(--color-background-secondary, #111827);
+  --cd-bg-tertiary: var(--color-background-tertiary, #1a2234);
+  --cd-text-primary: var(--color-text-primary, #f3f4f6);
+  --cd-text-secondary: var(--color-text-secondary, #9ca3af);
+  --cd-text-tertiary: var(--color-text-tertiary, #6b7280);
+  --cd-border-primary: var(--color-border-primary, rgba(148, 163, 184, 0.16));
+  --cd-border-secondary: var(--color-border-secondary, rgba(148, 163, 184, 0.28));
+  --cd-font-sans: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--cd-bg-primary);
+  color: var(--cd-text-primary);
+  font-family: var(--cd-font-sans);
+  min-height: 100%;
+}
+
+.font-code {
+  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Crisp custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
