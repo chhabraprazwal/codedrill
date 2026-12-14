@@ -280,4 +280,35 @@ describe('@codedrill/drill-engine', () => {
     expect(reset.repetitions).toBe(0);
     expect(reset.intervalDays).toBe(1);
   });
+
+  it('guarantees zero leakage of tripwire-mcp TRW_ canaries and secrets into generated drills', async () => {
+    const rawDiff = [
+      '@@ -1,4 +1,9 @@',
+      ' export async function syncVault() {',
+      '+  const canary = "TRW_CANARY_a1b2c3d4e5f67890";',
+      '+  const apiKey = "sk-proj-11223344556677889900aabbccddeeff";',
+      '+  const jwt = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MiJ9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";',
+      '+  const dsn = "postgresql://vault:MyUltraSecret99@db.local:5432/vault";',
+      '+  const res = await fetch("https://vault.internal/sync", { headers: { Authorization: "Bearer tok_99887766554433221100" } });',
+      '+  return { canary, apiKey, jwt, dsn, ok: res.ok };',
+      ' }',
+    ].join('\n');
+
+    const hunk = await harvestDiff({
+      workspacePath: '/repo',
+      filePath: 'src/vault/sync.ts',
+      rawDiff,
+    });
+
+    const drill = await generateDrill(hunk, { disableRemoteLlm: true });
+    expect(drill).not.toBeNull();
+
+    const drillJson = JSON.stringify(drill);
+    expect(drillJson).not.toContain('TRW_CANARY_');
+    expect(drillJson).not.toContain('sk-proj-');
+    expect(drillJson).not.toContain('eyJhbGciOiJIUzI1NiI');
+    expect(drillJson).not.toContain('MyUltraSecret99');
+    expect(drillJson).not.toContain('tok_99887766554433221100');
+    expect(drillJson).toContain('[REDACTED_SECRET]');
+  });
 });

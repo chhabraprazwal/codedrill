@@ -90,6 +90,48 @@ describe('@codedrill/diff-harvester', () => {
       expect(hunk.rawDiff).not.toContain('MIIEvQIBADAN');
       expect(hunk.redaction.redactedCount).toBeGreaterThan(0);
     });
+
+    it('redacts tripwire-mcp TRW_ canary tokens alongside all secret classes in harvestDiff', async () => {
+      const canary = 'TRW_CANARY_9f8e7d6c5b4a3210';
+      const fileContent = [
+        'export async function callPartnerApi(url: string) {',
+        `  const canary = "${canary}";`,
+        '  const apiKey = "sk-proj-9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d";',
+        '  const jwt = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U";',
+        '  const header = "Bearer abcdef1234567890_secretTokenValue";',
+        '  const dsn = "postgresql://admin:Sup3rS3cr3tPass!@db.internal:5432/prod";',
+        '  return fetch(url, { headers: { Authorization: header, "X-Key": apiKey, "X-Canary": canary, "X-Jwt": jwt, "X-Dsn": dsn } });',
+        '}',
+      ].join('\n');
+
+      const rawDiff = [
+        '@@ -1,4 +1,8 @@',
+        ' export async function callPartnerApi(url: string) {',
+        `+  const canary = "${canary}";`,
+        '+  const apiKey = "sk-proj-9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d";',
+        '+  const jwt = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U";',
+        '+  const header = "Bearer abcdef1234567890_secretTokenValue";',
+        '+  const dsn = "postgresql://admin:Sup3rS3cr3tPass!@db.internal:5432/prod";',
+        '+  return fetch(url, { headers: { Authorization: header, "X-Key": apiKey, "X-Canary": canary, "X-Jwt": jwt, "X-Dsn": dsn } });',
+        ' }',
+      ].join('\n');
+
+      const hunk = await harvestDiff({
+        workspacePath: '/repo',
+        filePath: 'src/partner.ts',
+        rawDiff,
+        fileContent,
+      });
+
+      const serialized = JSON.stringify(hunk);
+      expect(serialized).not.toContain('TRW_CANARY_');
+      expect(serialized).not.toContain('sk-proj-');
+      expect(serialized).not.toContain('eyJhbGciOiJIUzI1NiI');
+      expect(serialized).not.toContain('abcdef1234567890_secretTokenValue');
+      expect(serialized).not.toContain('Sup3rS3cr3tPass!');
+      expect(hunk.redaction.categories).toContain('canary_token');
+      expect(hunk.redaction.redactedCount).toBeGreaterThanOrEqual(5);
+    });
   });
 
   describe('comprehension risk scorer', () => {

@@ -139,8 +139,10 @@ sequenceDiagram
 
 - **Localhost-only binding**: The daemon binds exclusively to `127.0.0.1` and never exposes a network-accessible socket.
 - **Fail-open hooks**: `codedrill-hook` enforces a 50 ms HTTP timeout and always exits `0` with safe stdout (`{"decision":"allow"}` for `PreToolUse`, `{}` for `Stop` and all other events). An offline daemon can never stall or block your agent.
-- **Mandatory secret redaction**: `.env` files are skipped completely, and API keys, JWTs, bearer tokens, connection strings, and private key blocks are scrubbed to `[REDACTED_SECRET]` inside `@codedrill/diff-harvester` before reaching any drill generator or database.
+- **Mandatory secret redaction**: `.env` files are skipped completely, and `TRW_` canary tokens, API keys, JWTs, bearer tokens, connection strings, and private key blocks are scrubbed to `[REDACTED_SECRET]` inside `@codedrill/diff-harvester` before reaching any drill generator or database. CodeDrill's secret redaction and MCP server boundary are validated with **[`tripwire-mcp`](https://github.com/chhabraprazwal/tripwire-mcp)** (zero leakage across diff harvesting and drill generation).
 - **Private comprehension metrics**: Your drill history and Comprehension Debt Map remain strictly in your local SQLite database (`~/.codedrill/state.db`) and are never reported externally.
+
+> **Want runtime secret-exfiltration protection across *all* your MCP servers?** Pair CodeDrill with **[`tripwire-mcp`](https://github.com/chhabraprazwal/tripwire-mcp)** for sub-millisecond (`<0.35 ms`) runtime containment, planted honeytokens (decoy credentials that trigger an instant alert if touched), and taint-tracked egress protection (tracking sensitive values across tool calls to block even Base64, hex, URL-encoded, or sliced secret smuggling) across every MCP server your coding agent connects to.
 
 ---
 

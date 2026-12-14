@@ -79,6 +79,11 @@ const SECRET_PATTERNS: SecretPattern[] = [
     replace: () => REDACTED_PLACEHOLDER,
   },
   {
+    category: 'canary_token',
+    regex: /\bTRW_[A-Za-z0-9_-]{8,}\b/g,
+    replace: () => REDACTED_PLACEHOLDER,
+  },
+  {
     category: 'api_key',
     regex: /\b(?:sk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{16,}|sk_(?:live|test)_[A-Za-z0-9_-]{16,}|AIza[0-9A-Za-z_-]{20,}|gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[0-9A-Za-z-]{10,})\b/g,
     replace: () => REDACTED_PLACEHOLDER,
